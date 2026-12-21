@@ -1,10 +1,29 @@
 # 🛡️ Foundry Guardian
 
-**Foundry Guardian** est un module de protection administrative pour **Foundry Virtual Tabletop V14**, conçu pour les mondes communautaires et les tables utilisant plusieurs Game Masters.
+**Module d'assistance administrative pour les mondes Foundry VTT avec plusieurs MJ.** Il sépare les responsabilités administratives de la maîtrise de jeu, sans remplacer le modèle de permissions natif.
 
-Il permet de choisir quels MJ conservent l’accès aux fonctions administratives sensibles de Foundry, tout en laissant les autres Game Masters maîtriser normalement leurs parties.
+[![Release](https://img.shields.io/github/v/release/Saurusius/foundry-guardian?display_name=tag&style=flat-square)](https://github.com/Saurusius/foundry-guardian/releases/latest) ![Foundry VTT](https://img.shields.io/badge/Foundry%20VTT-14-7b2d2d?style=flat-square) ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-333333?style=flat-square&logo=javascript) ![CSS](https://img.shields.io/badge/CSS-UI-333333?style=flat-square&logo=css3)
 
-## ✨ Fonctionnalités
+## Installation et mises à jour
+
+### Depuis Foundry VTT (recommandé)
+
+1. Dans **Configuration et installation**, ouvrez **Modules complémentaires → Installer un module**.
+2. Collez l'URL du manifeste :
+
+```text
+https://github.com/Saurusius/foundry-guardian/releases/latest/download/module.json
+```
+
+3. Installez le module, puis activez **Foundry Guardian** dans votre monde.
+
+Ce manifeste permet à Foundry de détecter les mises à jour des versions publiées.
+
+### Installation manuelle
+
+Téléchargez `foundry-guardian-vX.Y.Z.zip` depuis la [dernière release](https://github.com/Saurusius/foundry-guardian/releases/latest). Extrayez son contenu dans `FoundryVTT/Data/modules/foundry-guardian/`, avec `module.json` directement dans ce dossier. Relancez Foundry et activez le module.
+
+## Fonctionnalités
 
 * Protection des réglages sensibles de Foundry VTT.
 * Séparation entre le rôle **Game Master** et le statut **Administrateur Guardian**.
@@ -12,17 +31,17 @@ Il permet de choisir quels MJ conservent l’accès aux fonctions administrative
 * Gestion intégrée des comptes utilisateurs.
 * Création, modification et suppression d’utilisateurs.
 * Modification des rôles Foundry.
-* Modification sécurisée des mots de passe.
+* Modification des mots de passe via l'interface d'administration.
 * Protection du dernier Game Master.
 * Masquage des commandes administratives pour les MJ non autorisés.
 * Blocage des interfaces protégées ouvertes directement.
 * Macro de lancement rapide.
 * API simple pour les macros et intégrations.
-* Compatible avec tous les systèmes de jeu.
+* Conçu sans dépendance à un système de jeu spécifique.
 
-## 🔒 Protections Guardian
+## Protections Guardian
 
-Foundry Guardian peut empêcher les Game Masters non autorisés de modifier ou d’utiliser certaines fonctions sensibles.
+Foundry Guardian peut restreindre, dans l'interface, l'accès des Game Masters non autorisés à certaines fonctions sensibles.
 
 Selon la configuration du module, Guardian peut protéger :
 
@@ -37,9 +56,9 @@ Selon la configuration du module, Guardian peut protéger :
 
 Les commandes protégées sont masquées pour les MJ non autorisés.
 
-Guardian applique également un garde-fou lorsqu’une interface protégée est ouverte directement afin d’éviter qu’un simple accès par URL, macro ou autre moyen contourne les restrictions.
+Guardian applique également un garde-fou lors de l'ouverture directe d'une interface protégée ; cette protection côté client ne constitue pas une frontière de sécurité serveur.
 
-## 👑 Administrateurs Guardian
+## Administrateurs Guardian
 
 Guardian distingue volontairement deux notions :
 
@@ -57,7 +76,7 @@ Lors de la première configuration, tant qu’aucun administrateur Guardian n’
 
 Une fois Guardian configuré, il doit toujours rester au moins un administrateur autorisé.
 
-## 👥 Gestion des utilisateurs
+## Gestion des utilisateurs
 
 Depuis la version **1.2.0**, Foundry Guardian intègre directement un gestionnaire de comptes utilisateurs.
 
@@ -86,7 +105,7 @@ Guardian utilise directement les rôles natifs de Foundry VTT :
 * Assistant MJ ;
 * Game Master.
 
-## 🛡️ Sécurité des comptes
+## Sécurité des comptes
 
 La gestion des utilisateurs possède plusieurs protections destinées à éviter les erreurs administratives.
 
@@ -98,7 +117,7 @@ La gestion des utilisateurs possède plusieurs protections destinées à éviter
 * Les mots de passe existants ne sont jamais affichés.
 * La confirmation du mot de passe limite les erreurs lors de la création d’un compte.
 
-## 🧙 Macro de lancement
+## Macro de lancement
 
 Foundry Guardian expose une petite API permettant notamment d’ouvrir directement ses interfaces depuis une macro.
 
@@ -112,7 +131,7 @@ Cette macro peut être placée dans la hotbar afin d’accéder rapidement à Gu
 
 Une macro dédiée à la gestion des utilisateurs peut également être utilisée lorsque cette fonction est disponible dans la version installée.
 
-## 🔧 API
+## API
 
 Foundry Guardian expose une API simple pour les macros, le diagnostic et les intégrations avec d’autres modules.
 
@@ -139,60 +158,7 @@ Retourne la configuration actuelle des protections Guardian.
 
 Ouvre directement l’interface principale de configuration de Foundry Guardian.
 
-## 📦 Installation
-
-### Méthode recommandée — installation par manifeste
-
-Dans Foundry VTT :
-
-1. Ouvrez **Configuration et installation**.
-2. Allez dans **Modules complémentaires**.
-3. Cliquez sur **Installer un module**.
-4. Collez l’URL suivante :
-
-```text
-https://github.com/Saurusius/foundry-guardian/releases/latest/download/module.json
-```
-
-Foundry téléchargera automatiquement le ZIP correspondant à la dernière version stable publiée et pourra ensuite détecter les futures mises à jour.
-
-### Installation manuelle
-
-La dernière release est toujours disponible ici :
-
-```text
-https://github.com/Saurusius/foundry-guardian/releases/latest
-```
-
-Téléchargez le fichier `foundry-guardian-vX.Y.Z.zip`, puis extrayez son contenu dans :
-
-```text
-FoundryVTT/Data/modules/foundry-guardian/
-```
-
-Puis relancez Foundry VTT et activez **Foundry Guardian** dans votre monde.
-
-## 🔄 Mises à jour
-
-Foundry Guardian utilise les Releases GitHub pour les mises à jour.
-
-Le manifest stable est disponible via :
-
-```text
-https://github.com/Saurusius/foundry-guardian/releases/latest/download/module.json
-```
-
-Lorsqu’une nouvelle version est publiée, Foundry peut automatiquement détecter et installer la mise à jour.
-
-## 🧩 Compatibilité
-
-* **Foundry Virtual Tabletop : V14+**
-* Version minimum : **Foundry VTT 14**
-* Version vérifiée : **Foundry VTT 14.366**
-* Système de jeu : **indépendant**
-* Version actuelle de Foundry Guardian : **1.2.0**
-
-## ⚠️ Limite de sécurité
+## Limite de sécurité
 
 Foundry Guardian est principalement conçu pour **séparer les responsabilités administratives** et empêcher les erreurs ou manipulations accidentelles sur les mondes utilisant plusieurs Game Masters.
 
@@ -202,7 +168,30 @@ Guardian complète donc les permissions de Foundry mais ne remplace pas son mod�
 
 Il ne doit pas être considéré comme une solution d’isolation de sécurité face à un utilisateur disposant volontairement d’un accès complet au serveur ou aux fichiers Foundry.
 
-## 📜 Changelog
+## Compatibilité et technologies
+
+| Élément | Information |
+| --- | --- |
+| Version publiée | `1.2.0` |
+| Foundry VTT minimum | 14 |
+| Version vérifiée (manifeste) | 14.366 |
+| Langues déclarées | Français |
+| Technologies | JavaScript (ES modules), Handlebars, CSS, JSON, API Foundry VTT |
+| Identifiant du module | `foundry-guardian` |
+
+## Développement et contribution
+
+```bash
+git clone https://github.com/Saurusius/foundry-guardian.git
+cd foundry-guardian
+git switch dev
+```
+
+`dev` est la branche de développement ; `master` est réservée aux versions stables. Proposez vos contributions via une pull request vers `dev`. Les workflows GitHub Actions contrôlent le manifeste et la syntaxe du module, ainsi que les tests lorsqu'ils existent. La promotion d'une version et sa publication restent des opérations distinctes.
+
+[Signaler un problème ou proposer une amélioration](https://github.com/Saurusius/foundry-guardian/issues).
+
+## Changelog
 
 ### 1.2.0 — Gestion intégrée des utilisateurs
 
@@ -234,6 +223,7 @@ Il ne doit pas être considéré comme une solution d’isolation de sécurité 
 
 Le changelog complet est disponible dans [`CHANGELOG.md`](CHANGELOG.md).
 
----
 
-Développé pour **Foundry Virtual Tabletop** par **Saurusius**. 🛡️
+## Crédits
+
+Développé pour Foundry VTT par Saurusius. Foundry VTT appartient à ses titulaires respectifs.
