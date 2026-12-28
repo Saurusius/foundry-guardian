@@ -252,3 +252,39 @@ body.foundry-guardian-restricted [data-fg-protected="true"] {
   border: 2px solid transparent;
   background-clip: padding-box;
 }
+
+/* Detailed policy and personal preferences */
+.fg-matrix-scroll, .fg-detail-list {
+  max-height: 340px;
+  overflow: auto;
+  margin-top: 8px;
+  scrollbar-gutter: stable;
+}
+.fg-matrix { border-collapse: collapse; width: 100%; }
+.fg-matrix th, .fg-matrix td { padding: 6px; text-align: left; vertical-align: middle; }
+.fg-matrix th small, .fg-personal-row small { display: block; opacity: .7; overflow-wrap: anywhere; }
+.fg-matrix th:first-child { min-width: 140px; }
+.fg-matrix select { min-width: 95px; width: 100%; }
+.fg-matrix thead { position: sticky; top: 0; z-index: 1; background: var(--color-cool-5, #34343b); color: #fff; }
+.fg-policy-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.fg-policy-pickers select { display: block; width: 100%; margin-top: 4px; }
+.fg-detail-list .fg-toggle-row { margin-bottom: 4px; }
+.fg-detail-list .fg-toggle-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.fg-detail-list select, .fg-locked { flex: 0 0 auto; max-width: 45%; }
+.fg-locked { opacity: .75; font-size: .85em; }
+.fg-policy-footer { gap: 8px; flex-wrap: wrap; }
+.fg-policy-footer button { flex: 1; }
+.fg-audit-entry { margin-top: 6px; }
+.fg-personal-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 42%);
+  gap: 12px; align-items: center; padding: 10px 4px;
+  border-bottom: 1px solid var(--color-border-light-2, #777);
+}
+.fg-personal-row:last-child { border-bottom: 0; }
+.fg-personal-row p { margin: 4px 0 0; }
+.fg-personal-edit { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.fg-personal-input { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fg-personal-input > :not(input[type="checkbox"]) { max-width: 100%; }
+.fg-personal-edit button { flex: 0 0 auto; width: 34px; }
+.fg-personal-group[hidden], .fg-personal-row[hidden], .fg-matrix-row[hidden], .fg-search-hidden { display: none !important; }
+.fg-personal-launcher { width: 100%; margin: 3px 0; }

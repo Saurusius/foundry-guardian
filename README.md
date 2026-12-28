@@ -58,6 +58,51 @@ Les commandes protégées sont masquées pour les MJ non autorisés.
 
 Guardian applique également un garde-fou lors de l'ouverture directe d'une interface protégée ; cette protection côté client ne constitue pas une frontière de sécurité serveur.
 
+## Autorisations granulaires (prochaine version 1.3.0)
+
+Lorsque **Réglages de Foundry** est protégé, les utilisateurs non administrateurs disposent de leur propre bouton **Mes paramètres** dans l'onglet Paramètres de Foundry. Ce panneau ne donne pas accès à la fenêtre d'administration native.
+
+Un administrateur Guardian configure les accès dans **Gérer les accès → Autorisations détaillées** :
+
+* La matrice affiche les modules actifs, Foundry et le système de jeu. Pour chacun des quatre rôles (joueur, joueur de confiance, assistant MJ et MJ), sélectionnez **Autoriser**, **Refuser** ou **Hériter**.
+* La section **Exceptions ciblées** permet de choisir un rôle ou un utilisateur et un module, puis de configurer l'accès à ses paramètres et menus pris individuellement.
+* **Enregistrer les règles** enregistre les changements ensemble. **Abandonner / recharger** restaure les règles enregistrées.
+* Le journal conserve les 100 derniers enregistrements modifiant les règles (auteur, date, détail des décisions), et non les valeurs privées des paramètres.
+
+### Priorité et limites
+
+| Priorité | Règle |
+| --- | --- |
+| 1 | Exception individuelle pour un paramètre ou un menu |
+| 2 | Exception individuelle pour un module |
+| 3 | Autorisation de rôle pour un paramètre ou un menu |
+| 4 | Autorisation de rôle pour un module |
+| 5 | Préférences Foundry et système autorisées ; modules refusés |
+
+**Hériter** ne crée aucune règle explicite. Une autorisation de module couvre ses paramètres visibles de portée `client` et `user`, jamais ses réglages de portée `world`. Les menus de configuration non restreints nécessitent une autorisation explicite, même si le module est autorisé ; une autorisation de module seule ne suffit pas. Les menus réservés au MJ et les paramètres internes de Guardian ne sont pas délégables.
+
+Les menus tiers peuvent exécuter leur propre logique : l'administrateur doit vérifier leur comportement avant de les accorder. Guardian permet d'éditer les champs standard Foundry et les champs DataField compatibles. Un contrôle personnalisé complexe peut ne pas être pris en charge ; dans ce cas, l'interface l'indique au lieu de tenter une écriture hasardeuse.
+
+Désactiver la protection **Réglages de Foundry** revient au comportement natif préalable ; les règles sont conservées et réappliquées lors de la réactivation. Les protections des comptes, du monde, des modules actifs et du setup restent indépendantes.
+
+### Mise à niveau depuis 1.2.0
+
+Aucune modification manuelle des anciens paramètres n'est nécessaire : les listes d'administrateurs et les protections globales sont conservées. La nouvelle politique est initialisée sans autorisation de module. Seules les préférences personnelles visibles de Foundry et du système sont autorisées par défaut ; les réglages globaux restent protégés.
+
+Les interfaces concernées déjà ouvertes sont fermées lors d'une révocation. Les vérifications sont répétées immédiatement avant les écritures via Guardian. Il n'y a pas de relais GM : les permissions serveur natives restent applicables, et le module reste un garde-fou côté client.
+
+Pour les intégrations :
+
+```javascript
+const guardian = game.modules.get("foundry-guardian")?.api;
+guardian?.openPersonalSettings();
+guardian?.canAccessSetting("dice-so-nice.exampleSetting");
+guardian?.canAccessMenu("dice-so-nice.exampleMenu");
+guardian?.openPolicy(); // administrateurs Guardian uniquement
+```
+
+Les méthodes `canAccessSetting` et `canAccessMenu` indiquent l'accès au panneau de préférences Guardian, pas les permissions serveur ni l'accès natif d'un administrateur aux réglages globaux.
+
 ## Administrateurs Guardian
 
 Guardian distingue volontairement deux notions :
@@ -187,7 +232,7 @@ cd foundry-guardian
 git switch dev
 ```
 
-`dev` est la branche de développement ; `master` est réservée aux versions stables. Proposez vos contributions via une pull request vers `dev`. Les workflows GitHub Actions contrôlent le manifeste et la syntaxe du module, ainsi que les tests lorsqu'ils existent. La promotion d'une version et sa publication restent des opérations distinctes.
+`dev` est la branche de développement ; `master` est réservée aux versions stables. Proposez vos contributions via une pull request vers `dev`. Les workflows GitHub Actions contrôlent le manifeste, la syntaxe et les tests Node.js (`node --test tests/*.test.mjs`). La promotion d'une version et sa publication restent des opérations distinctes.
 
 [Signaler un problème ou proposer une amélioration](https://github.com/Saurusius/foundry-guardian/issues).
 

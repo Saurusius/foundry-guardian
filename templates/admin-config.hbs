@@ -68,7 +68,7 @@
     <label class="fg-toggle-row">
       <span>
         <strong>Réglages de Foundry</strong>
-        <small>Options générales, réglages du système de jeu et paramètres des modules.</small>
+        <small>Réserve les réglages globaux aux administrateurs et redirige les autres comptes vers leurs paramètres autorisés.</small>
       </span>
       <input type="checkbox" name="protectSettings" {{checked protections.settings}}>
     </label>
@@ -104,6 +104,12 @@
       </span>
       <input type="checkbox" name="protectSetup" {{checked protections.setup}}>
     </label>
+  </fieldset>
+
+  <fieldset class="fg-fieldset">
+    <legend><i class="fa-solid fa-user-shield"></i> Autorisations des paramètres</legend>
+    <p class="hint">Définissez les préférences et menus accessibles aux joueurs et aux MJ par rôle, module et utilisateur.</p>
+    <button type="button" class="fg-open-policy"><i class="fa-solid fa-sliders"></i> Autorisations détaillées</button>
   </fieldset>
 
   <div class="fg-note">

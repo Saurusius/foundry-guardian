@@ -1,3 +1,5 @@
+import { createSettingsAccess, POLICY_KEY } from "./settings-access.mjs";
+
 const MODULE_ID = "foundry-guardian";
 
 const DEFAULT_PROTECTIONS = Object.freeze({
@@ -10,10 +12,14 @@ const DEFAULT_PROTECTIONS = Object.freeze({
 
 const ACTION_PROTECTION_MAP = Object.freeze({
   configure: "settings",
+  configureSettings: "settings",
   settings: "settings",
   modules: "modules",
   manageModules: "modules",
   players: "users",
+  configurePlayers: "users",
+  configureUsers: "users",
+  configurePermissions: "users",
   users: "users",
   permissions: "users",
   world: "world",
@@ -79,28 +85,53 @@ function notifyDenied() {
 function settingsRootFor(element) {
   if (!(element instanceof Element)) return null;
   return element.closest(
-    '#settings, .settings-sidebar, [data-tab="settings"], [data-tab="configure"], .tab[data-tab="settings"]'
+    '#settings, .settings-sidebar, [data-fg-settings-root], [data-tab="settings"], [data-tab="configure"], .tab[data-tab="settings"]'
   );
 }
 
 function removeProtectedSettingsControls(root = document) {
-  if (isAuthorized()) {
-    document.body.classList.remove("foundry-guardian-restricted");
+  // Always clear stale markers, including when a single protection is disabled.
+  for (const node of root.querySelectorAll?.('[data-fg-protected="true"]') ?? []) {
+    node.removeAttribute("data-fg-protected");
+  }
+  const restricted = !isAuthorized();
+  document.body.classList.toggle("foundry-guardian-restricted", restricted);
+
+  if (restricted) {
+    for (const [action, protection] of Object.entries(ACTION_PROTECTION_MAP)) {
+      if (!isProtected(protection)) continue;
+      for (const node of root.querySelectorAll?.(`[data-action="${action}"]`) ?? []) {
+        if (settingsRootFor(node)) node.setAttribute("data-fg-protected", "true");
+      }
+    }
+  }
+
+  // Add a non-administrative settings entry to the actual sidebar, independent
+  // of whether another module has changed the native configure button.
+  const sidebar = ui.settings?.element;
+  if (!(sidebar instanceof Element)) return;
+  sidebar.dataset.fgSettingsRoot = "true";
+  const launcher = sidebar.querySelector("[data-fg-personal-launcher]");
+  if (!restricted || !isProtected("settings")) {
+    launcher?.remove();
     return;
   }
-
-  document.body.classList.add("foundry-guardian-restricted");
-
-  const selectors = [];
-  for (const [action, protection] of Object.entries(ACTION_PROTECTION_MAP)) {
-    if (isProtected(protection)) selectors.push(`[data-action="${action}"]`);
-  }
-
-  if (!selectors.length) return;
-
-  for (const node of root.querySelectorAll?.(selectors.join(",")) ?? []) {
-    if (settingsRootFor(node)) node.setAttribute("data-fg-protected", "true");
-  }
+  if (launcher) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.fgPersonalLauncher = "true";
+  button.className = "fg-personal-launcher";
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-sliders";
+  button.append(icon, document.createTextNode(" Mes paramètres"));
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    settingsAccess.openPersonal();
+  });
+  const native = sidebar.querySelector('[data-action="configure"], [data-action="configureSettings"], [data-action="settings"]');
+  if (native) native.after(button);
+  else sidebar.prepend(button);
 }
 
 function captureProtectedClicks(event) {
@@ -117,7 +148,8 @@ function captureProtectedClicks(event) {
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
-  notifyDenied();
+  if (protection === "settings") settingsAccess.openPersonal();
+  else notifyDenied();
 }
 
 function getApplicationProtection(app) {
@@ -130,6 +162,9 @@ function getApplicationProtection(app) {
 
   return null;
 }
+
+const settingsAccess = createSettingsAccess({ isAuthorized, isProtected, notifyDenied });
+const renderedProtectedApps = new Set();
 
 class GuardianConfig extends foundry.applications.api.HandlebarsApplicationMixin(
   foundry.applications.api.ApplicationV2
@@ -231,7 +266,8 @@ class GuardianConfig extends foundry.applications.api.HandlebarsApplicationMixin
 function enhanceGuardianConfig(app, element) {
   if (!(app instanceof GuardianConfig)) return;
 
-  const root = element instanceof Element ? element : app?.element;
+  const wrapper = element instanceof Element ? element : app?.element;
+  const root = wrapper?.matches?.(".fg-config") ? wrapper : wrapper?.querySelector?.(".fg-config");
   if (!(root instanceof Element) || root.dataset.fgEnhanced === "true") return;
   root.dataset.fgEnhanced = "true";
 
@@ -265,6 +301,10 @@ function enhanceGuardianConfig(app, element) {
 
   updateCount();
   filterRows();
+  root.querySelector(".fg-open-policy")?.addEventListener("click", event => {
+    event.preventDefault();
+    settingsAccess.openPolicy();
+  });
 }
 
 Hooks.once("init", () => {
@@ -280,6 +320,17 @@ Hooks.once("init", () => {
     config: false,
     type: String,
     default: JSON.stringify(DEFAULT_PROTECTIONS)
+  });
+
+  game.settings.register(MODULE_ID, POLICY_KEY, {
+    scope: "world", config: false, type: String,
+    default: JSON.stringify({ version: 1, rules: [], audit: [] })
+  });
+
+  game.settings.registerMenu(MODULE_ID, "guardianPolicy", {
+    name: "Autorisations détaillées", label: "Autorisations des paramètres",
+    hint: "Gérez les permissions par rôle, module, utilisateur et paramètre.",
+    icon: "fa-solid fa-user-shield", type: settingsAccess.GuardianPolicy, restricted: true
   });
 
   game.settings.registerMenu(MODULE_ID, "guardianConfig", {
@@ -299,48 +350,63 @@ Hooks.once("ready", () => {
   console.log(`${MODULE_ID} | Ready. Authorized: ${isAuthorized()}`);
 });
 
+function shouldCloseApp(app) {
+  const menuDenied = settingsAccess.isMenuDenied(app);
+  if (isAuthorized()) return false;
+  if (app instanceof GuardianConfig || app instanceof settingsAccess.GuardianPolicy) return true;
+  const protection = getApplicationProtection(app);
+  return Boolean((protection && isProtected(protection)) || menuDenied);
+}
+
+function guardRenderedApp(app) {
+  if (getApplicationProtection(app) || app instanceof GuardianConfig || app instanceof settingsAccess.GuardianPolicy) {
+    renderedProtectedApps.add(app);
+  }
+  if (!shouldCloseApp(app)) return;
+  queueMicrotask(async () => {
+    if (!shouldCloseApp(app)) return;
+    try { await app.close(); } finally {
+      if (getApplicationProtection(app) === "settings") settingsAccess.openPersonal();
+      else notifyDenied();
+    }
+  });
+}
+
 Hooks.on("renderApplicationV2", (app, element) => {
   enhanceGuardianConfig(app, element);
   if (!game.ready) return;
-
-  // Keep protected controls out of the Settings sidebar.
+  if (app === ui.settings && app.element instanceof Element) app.element.dataset.fgSettingsRoot = "true";
   removeProtectedSettingsControls(element ?? app?.element ?? document);
-
-  if (isAuthorized()) return;
-
-  const protection = getApplicationProtection(app);
-  if (!protection || !isProtected(protection)) return;
-
-  // Fallback guard: even if a protected application is opened outside the sidebar,
-  // close it as soon as it renders.
-  queueMicrotask(async () => {
-    try {
-      await app.close();
-    } finally {
-      notifyDenied();
-    }
-  });
+  guardRenderedApp(app);
 });
 
-Hooks.on("renderApplicationV1", (app, html) => {
-  if (!game.ready || isAuthorized()) return;
-
-  const protection = getApplicationProtection(app);
-  if (!protection || !isProtected(protection)) return;
-
-  queueMicrotask(async () => {
-    try {
-      await app.close();
-    } finally {
-      notifyDenied();
-    }
-  });
+Hooks.on("renderApplicationV1", app => {
+  if (game.ready) guardRenderedApp(app);
 });
+
+function forgetApp(app) {
+  renderedProtectedApps.delete(app);
+  settingsAccess.forgetApp(app);
+}
+Hooks.on("closeApplicationV1", forgetApp);
+Hooks.on("closeApplicationV2", forgetApp);
+Hooks.on("closeApplication", forgetApp);
+
+function refreshPolicy() {
+  if (!game.ready) return;
+  removeProtectedSettingsControls(document);
+  settingsAccess.refreshAccess();
+  for (const app of renderedProtectedApps) {
+    if (shouldCloseApp(app)) app.close();
+  }
+  ui.settings?.render?.({ force: true });
+}
 
 Hooks.on("updateSetting", setting => {
-  if (![`${MODULE_ID}.adminIds`, `${MODULE_ID}.protections`].includes(setting.key)) return;
-  removeProtectedSettingsControls(document);
-  ui.settings?.render?.({ force: true });
+  if ([`${MODULE_ID}.adminIds`, `${MODULE_ID}.protections`, `${MODULE_ID}.${POLICY_KEY}`].includes(setting.key)) refreshPolicy();
+});
+Hooks.on("updateUser", (user, changes) => {
+  if (user.id === game.user?.id && "role" in changes) refreshPolicy();
 });
 
 // Small public API for debugging and integrations.
@@ -351,6 +417,11 @@ Hooks.once("ready", () => {
     isAuthorized,
     getAdminIds,
     getProtections,
+    canAccessSetting: id => settingsAccess.canAccess(id),
+    canAccessMenu: id => settingsAccess.canAccess(id, "menu"),
+    getAccessPolicy: () => isAuthorized() ? settingsAccess.getPolicy() : undefined,
+    openPersonalSettings: settingsAccess.openPersonal,
+    openPolicy: settingsAccess.openPolicy,
     openConfig: () => {
       if (!isAuthorized()) return notifyDenied();
       return new GuardianConfig().render({ force: true });

@@ -1,5 +1,13 @@
 # Changelog
 
+## À venir — 1.3.0
+
+- Matrice des autorisations par rôle et module actif.
+- Exceptions individuelles, règles par paramètre et menus explicitement autorisés.
+- Panneau de préférences personnelles pour les comptes non administrateurs.
+- Journal des changements de règles et compatibilité avec la configuration 1.2.0.
+- Révocation des interfaces ouvertes, contrôles avant écriture et tests automatisés.
+
 ## 1.1.5
 - Correction robuste du bouton « Gestion des utilisateurs ».
 - Le clic est désormais intercepté globalement en phase capture et appelle directement l’API `openUsers()`.
