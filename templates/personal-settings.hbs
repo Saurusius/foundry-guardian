@@ -1,0 +1,27 @@
+<div class="fg-config fg-personal">
+  <header class="fg-hero">
+    <div class="fg-shield"><i class="fa-solid fa-sliders"></i></div>
+    <div><h2>Mes paramètres</h2><p>Personnalisez les réglages et modules autorisés sur ce monde.</p></div>
+  </header>
+  {{#if hasGroups}}
+  <input class="fg-personal-search" type="search" placeholder="Rechercher un paramètre…" aria-label="Rechercher un paramètre">
+  {{#each groups}}
+  <details class="fg-fieldset fg-personal-group" data-package-title="{{title}}" open>
+    <summary><strong>{{title}}</strong></summary>
+    {{#each entries}}
+      {{#if menu}}
+      <div class="fg-personal-row fg-menu-row">
+        <div><strong>{{title}}</strong><small>{{scope}}</small>{{#if hint}}<p class="hint">{{hint}}</p>{{/if}}</div>
+        <button type="button" data-menu-id="{{id}}">{{button}}</button>
+      </div>
+      {{else}}
+      <form class="fg-personal-row" data-setting-id="{{id}}">
+        <div><strong>{{title}}</strong><small>{{scope}}</small>{{#if hint}}<p class="hint">{{hint}}</p>{{/if}}</div>
+        <div class="fg-personal-edit"><div class="fg-personal-input"></div><button type="submit" title="Enregistrer" aria-label="Enregistrer {{title}}"><i class="fa-solid fa-floppy-disk"></i></button></div>
+      </form>
+      {{/if}}
+    {{/each}}
+  </details>
+  {{/each}}
+  {{else}}<p>Aucun réglage personnel n'est actuellement autorisé.</p>{{/if}}
+</div>

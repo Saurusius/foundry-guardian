@@ -1,0 +1,81 @@
+<div class="fg-config fg-policy">
+  <header class="fg-hero">
+    <div class="fg-shield"><i class="fa-solid fa-user-shield"></i></div>
+    <div><h2>Autorisations détaillées</h2><p>Accordez des accès aux préférences personnelles, par rôle ou par utilisateur.</p></div>
+  </header>
+  {{#unless protectionEnabled}}
+  <div class="fg-warning"><i class="fa-solid fa-triangle-exclamation"></i><p>La protection des réglages est désactivée. Les règles ne s'appliquent pas tant qu'elle n'est pas réactivée dans « Gérer les accès ».</p></div>
+  {{/unless}}
+  <fieldset class="fg-fieldset">
+    <legend>Matrice par rôle</legend>
+    <p class="hint">Les autorisations d'un module ne couvrent que ses paramètres personnels. Par défaut, les préférences Foundry et du système sont autorisées, celles des modules sont refusées.</p>
+    <input class="fg-matrix-search" type="search" placeholder="Rechercher un module…" aria-label="Rechercher un module">
+    <div class="fg-matrix-scroll">
+      <table class="fg-matrix">
+        <thead><tr><th>Module / système</th><th>Joueur</th><th>Confiance</th><th>Assistant MJ</th><th>MJ</th></tr></thead>
+        <tbody>
+        {{#each matrix}}
+        <tr class="fg-matrix-row" data-title="{{title}} {{id}}">
+          <th>{{title}}<small>{{id}}</small></th>
+          {{#each cells}}
+          <td><select data-rule-kind="{{kind}}" data-target="{{target}}" data-subject-type="{{subjectType}}" data-subject-id="{{subjectId}}" aria-label="{{target}} — rôle {{subjectId}}">
+            {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+          </select></td>
+          {{/each}}
+        </tr>
+        {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </fieldset>
+  <fieldset class="fg-fieldset">
+    <legend>Exceptions ciblées</legend>
+    <p class="hint">Priorité : règle individuelle précise, module individuel, règle de rôle précise, module de rôle, puis défaut. Un menu non restreint doit être autorisé explicitement, même si son module est autorisé.</p>
+    <div class="fg-policy-pickers">
+      <label>Rôle ou utilisateur
+        <select class="fg-policy-subject">
+          {{#each subjects}}<option value="{{id}}" data-subject-type="{{type}}" {{#if selected}}selected{{/if}}>{{title}}</option>{{/each}}
+        </select>
+      </label>
+      <label>Module / système
+        <select class="fg-policy-package">
+          {{#each packages}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{title}}</option>{{/each}}
+        </select>
+      </label>
+    </div>
+    {{#with namespaceRule}}
+    <label class="fg-toggle-row"><strong>Accès général aux préférences du module</strong>
+      <select data-rule-kind="{{kind}}" data-target="{{target}}" data-subject-type="{{subjectType}}" data-subject-id="{{subjectId}}">
+        {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+      </select>
+    </label>
+    {{/with}}
+    <div class="fg-detail-list">
+      {{#each detailed}}
+      <label class="fg-toggle-row">
+        <span><strong>{{title}}</strong><small>{{id}} · {{scope}}</small></span>
+        {{#if locked}}<span class="fg-locked"><i class="fa-solid fa-lock"></i> Non délégable</span>
+        {{else}}
+        <select data-rule-kind="{{kind}}" data-target="{{target}}" data-subject-type="{{subjectType}}" data-subject-id="{{subjectId}}" aria-label="{{title}}">
+          {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+        {{/if}}
+      </label>
+      {{/each}}
+    </div>
+  </fieldset>
+  <details class="fg-fieldset">
+    <summary><strong><i class="fa-solid fa-clock-rotate-left"></i> Journal des autorisations</strong></summary>
+    {{#each audit}}
+    <details class="fg-audit-entry">
+      <summary>{{at}} — {{actor}} ({{count}} modification(s))</summary>
+      <ul>{{#each changes}}<li>{{who}} · {{target}} : {{from}} → {{to}}</li>{{/each}}</ul>
+    </details>
+    {{else}}<p class="hint">Aucune modification enregistrée.</p>{{/each}}
+  </details>
+  <div class="fg-note"><i class="fa-solid fa-circle-info"></i><p>Les réglages du monde, les menus restreints et les réglages Guardian restent dans leurs interfaces d'administration. Guardian est un garde-fou côté client, pas un système de sécurité serveur.</p></div>
+  <footer class="fg-footer fg-policy-footer">
+    <button type="button" class="fg-policy-reset"><i class="fa-solid fa-rotate-left"></i> Abandonner / recharger</button>
+    <button type="button" class="fg-policy-save fg-save"><i class="fa-solid fa-floppy-disk"></i> Enregistrer les règles</button>
+  </footer>
+</div>

@@ -50,7 +50,12 @@ jobs:
 
       - name: Check JavaScript syntax
         shell: bash
-        run: node --check scripts/main.js
+        run: |
+          node --check scripts/main.js
+          for file in scripts/*.mjs; do node --check "$file"; done
+
+      - name: Test granular permissions
+        run: node --test tests/*.test.mjs
 
       - name: Validate JSON files
         shell: bash
